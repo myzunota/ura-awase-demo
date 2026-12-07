@@ -132,6 +132,7 @@ details.lab summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
 .hm:focus-visible,.hmo button:focus-visible,.hlink:focus-visible,.co button:focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}
 .hmo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-2px 0 8px}
 .hmo[hidden]{display:none}
+.hmo .wide{grid-column:1/-1;min-height:40px;font-size:13px;font-weight:500}
 .hmo button{min-height:46px;border-radius:8px;border:1px solid rgba(239,230,208,.4);background:rgba(15,36,56,.6);color:var(--kinari);cursor:pointer;font-weight:700;font-size:14px}
 .hlink{margin-top:14px;min-height:44px;border:0;background:transparent;color:rgba(239,230,208,.8);text-decoration:underline;cursor:pointer;font-size:15px}
 /* 手ほどき */
@@ -177,7 +178,7 @@ details.lab summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
     <button type="button" class="hm" id="hmTut"><b>手ほどき</b><small>4手で遊び方を覚える</small></button>
     <button type="button" class="hm pri" id="hmSolo"><b>ひとり染め</b><small id="hmSoloSub">20手で点を集める</small></button>
     <button type="button" class="hm" id="hmVs" aria-expanded="false"><b>染め比べ</b><small id="hmVsSub">交互に1手ずつ、各10手。相手を選ぶ</small></button>
-    <div class="hmo" id="hmOpp" hidden><button type="button" data-opp="easy">やさしい</button><button type="button" data-opp="normal">ふつう</button><button type="button" data-opp="hard">つよい</button><button type="button" data-opp="human">2人で</button></div>
+    <div class="hmo" id="hmOpp" hidden><button type="button" data-opp="easy">やさしい</button><button type="button" data-opp="normal">ふつう</button><button type="button" data-opp="hard">つよい</button><button type="button" data-opp="human">2人で</button><button type="button" class="wide" data-custom="1">カスタム対戦(盤の大きさ・色の数・柄合わせ)</button></div>
     <button type="button" class="hlink" id="hmBook">決まりと設定</button>
   </div>
 </section>
@@ -221,7 +222,8 @@ details.lab summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
       <p class="tx">裏の分かる布に触れると(スマホは1回押すと。もう1回で選ぶ)、選んだときの結果が出る。線は挟む向き。赤い枠は取れる布。白い枠は裏返る布。白い点線は裏が分からず、取れるかどうか分からない布。赤い点線は柄合わせで取れる布。</p>
       <h3>遊び方</h3>
       <p class="tx">ひとり染め: 20手で点を集める。70点で入選、110点で優秀、140点で特選。</p>
-      <p class="tx">染め比べ: 2人で交互に1手ずつ、10手ずつ。柄合わせはなく、取れるのはウラアワセだけ。点の多いほうが勝ち。</p>
+      <p class="tx">染め比べ: 2人で交互に1手ずつ、10手ずつ。柄合わせと連鎖もある。点の多いほうが勝ち。</p>
+      <p class="tx">カスタム対戦: 帳面の「対局」で、盤の大きさ・色の数・柄合わせの有無を変えて染め比べができる。</p>
       </div>
       <div class="rowb"><button type="button" class="bk" id="bkTut">手ほどきを始める</button></div>
       <h3>染め工房の見立て</h3>
@@ -238,6 +240,17 @@ details.lab summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
       <div class="rowb" style="margin-top:4px"><button type="button" class="bk" id="goHome">ホームへ戻る</button></div>
       <div class="opt" id="oppRow"><label for="r-opp">相手</label><select id="r-opp"><option value="easy">CPU やさしい</option><option value="normal">CPU ふつう</option><option value="hard">CPU つよい</option><option value="human">2人で(同じ画面)</option></select></div>
       <div class="rowb"><button type="button" class="bk" id="retry">同じ盤で最初から</button><button type="button" class="bk pri" id="fresh">新しい盤</button></div>
+      <details class="lab" id="custom">
+        <summary>カスタム対戦</summary>
+        <div class="grid">
+          <label for="c-size">盤の大きさ</label><select id="c-size"><option value="5">5×5</option><option value="6" selected>6×6</option><option value="7">7×7</option></select>
+          <label for="c-colors">色の数</label><select id="c-colors"><option>3</option><option>4</option><option selected>5</option><option>6</option></select>
+          <label for="c-match3">柄合わせ</label><select id="c-match3"><option value="1">あり</option><option value="0">なし</option></select>
+          <label for="c-opp">相手</label><select id="c-opp"><option value="easy">CPU やさしい</option><option value="normal">CPU ふつう</option><option value="hard">CPU つよい</option><option value="human">2人で(同じ画面)</option></select>
+        </div>
+        <div class="rowb"><button type="button" class="bk pri" id="cStart">この設定で対戦する</button><button type="button" class="bk" id="cReset">標準に戻す</button></div>
+        <p class="note">標準は 6×6・5色・柄合わせあり。1人10手ずつ。</p>
+      </details>
       <details class="lab" id="lab">
         <summary>ルール実験(試作用)</summary>
         <div class="grid">
@@ -813,7 +826,7 @@ var URA_TUT = (function () {
       text: '縦か横に同じ色が3枚以上並ぶと、それも取れる。これが柄合わせで、1枚1点。光っている布の裏は藍。選ぶと左の2枚と藍が3枚並ぶ。',
       after: '柄合わせで3点。新しく置かれた布でまた3枚並んだので、続けて取れた(連鎖、1枚1点)。' },
     { board: null, target: -1, last: true,
-      text: 'ひとり染めは20手で点を集める。70点で入選、110点で優秀、140点で特選。染め比べは2人で交互に10手ずつ。柄合わせはなく、点の多いほうが勝ち。' }
+      text: 'ひとり染めは20手で点を集める。70点で入選、110点で優秀、140点で特選。染め比べは2人で交互に10手ずつ。点の多いほうが勝ち。' }
   ];
   return { RULES: RULES, STEPS: STEPS, board: board };
 })();
@@ -1498,10 +1511,11 @@ const HEX = Render.HEX;
   el.textContent = HEX.map((b, c) => `.c${c}{background-color:${b};background-image:${enc(pats[c])};background-size:12px 12px}`).join('\n');
   document.head.appendChild(el);
 }
+const LAB = false;   // ルール実験(試作用)を帳面に出すか。公開版(GitHub)は false
 const BASE = { size: 6, colors: 5, dirs: 8, op: 'turn', match3: false, refill: true, extra: false, pairPts: 3 };   // ウラアワセは1枚3点(柄合わせ・連鎖は1点)
 const MODES = {
   puzzle: { rules: { ...BASE, match3: true }, limit: 20, aid: true, stars: [70, 110, 140] },   // 目安は sim/human.js(人の打ち方に近い模型、ベータ 2.4)
-  versus: { rules: { ...BASE }, limit: 10, aid: true, opp: 'normal' }
+  versus: { rules: { ...BASE, match3: true }, limit: 10, aid: true, opp: 'normal' }   // ベータ 3.0: 染め比べも柄合わせあり(本人の指示)
 };
 const CPU = { easy: { kind: 'greedy', recall: 0.3 }, normal: { kind: 'greedy', recall: 0.6 }, hard: { kind: 'def', recall: 1, lambda: 0.5 } };
 const CPU_NAME = { easy: 'やさしい', normal: 'ふつう', hard: 'つよい' };
@@ -1791,7 +1805,7 @@ function syncBook() {
   if (!G) return;
   [...$('speedSeg').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.speed)));
   [...$('numSeg').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.num)));
-  $('oppRow').hidden = G.mode !== 'versus'; ['retry', 'fresh'].forEach((id) => { $(id).disabled = G.mode === 'tutorial'; }); $('lab').hidden = G.mode === 'tutorial'; $('r-opp').value = G.opp || 'normal';
+  $('oppRow').hidden = G.mode !== 'versus'; ['retry', 'fresh'].forEach((id) => { $(id).disabled = G.mode === 'tutorial'; }); $('lab').hidden = !LAB || G.mode === 'tutorial'; syncCustom(); $('r-opp').value = G.opp || 'normal';
   $('s-sfx').checked = S.sfx; $('s-amb').checked = S.amb; $('s-amb').disabled = !S.sfx; $('s-vol').value = S.vol; $('s-shake').checked = S.shake; $('s-confirm').checked = S.confirm; $('s-aid').checked = G.aid;
   if (G.mode === 'tutorial') { $('sndBtn').setAttribute('aria-pressed', String(S.sfx)); return; }
   const R = G.rules;
@@ -1809,6 +1823,15 @@ function applySettings() {
   view.setNumFont(f); document.documentElement.style.setProperty('--num', f);
   if (document.fonts && document.fonts.load) document.fonts.load('40px ' + f, '0123456789').then(() => view.draw()).catch(() => {});
   syncBook();
+}
+function syncCustom() {   // カスタム対戦の欄: 染め比べの局があればその設定、なければ標準
+  const v = G && G.mode === 'versus' ? G : games.versus, R = v ? v.rules : MODES.versus.rules;
+  $('c-size').value = String(Math.min(7, Math.max(5, R.size))); $('c-colors').value = String(R.colors); $('c-match3').value = R.match3 ? '1' : '0';
+  $('c-opp').value = (v && v.opp) || MODES.versus.opp;
+}
+function startCustom() {
+  const rules = { ...MODES.versus.rules, size: +$('c-size').value, colors: +$('c-colors').value, match3: $('c-match3').value === '1' };
+  act(() => { closeBook(); newGame('versus', { rules, opp: $('c-opp').value, aid: G && G.mode === 'versus' ? G.aid : MODES.versus.aid }); openNoren(); });
 }
 function readLab() {
   return {
@@ -1903,6 +1926,8 @@ $('bookClose').addEventListener('click', closeBook);
 $('book').addEventListener('click', (e) => { if (e.target === $('book')) closeBook(); });
 document.querySelectorAll('.tabs2 button').forEach((b) => b.addEventListener('click', () => selTab(b.dataset.tab)));
 $('goHome').addEventListener('click', () => act(() => { closeBook(); showHome(); }));
+$('cStart').addEventListener('click', startCustom);
+$('cReset').addEventListener('click', () => { const R = MODES.versus.rules; $('c-size').value = String(R.size); $('c-colors').value = String(R.colors); $('c-match3').value = R.match3 ? '1' : '0'; });
 $('bkTut').addEventListener('click', () => act(() => { closeBook(); startTut(); }));
 $('r-opp').addEventListener('change', () => act(() => { newGame('versus', { ...current(), opp: $('r-opp').value }); syncBook(); }));
 [...$('speedSeg').children].forEach((b) => b.addEventListener('click', () => { S.speed = b.dataset.v; applySettings(); }));
@@ -1962,6 +1987,7 @@ $('hmSolo').addEventListener('click', () => {
 });
 $('hmVs').addEventListener('click', () => { const o = $('hmOpp'); o.hidden = !o.hidden; $('hmVs').setAttribute('aria-expanded', String(!o.hidden)); if (!o.hidden) o.firstElementChild.focus(); });
 [...$('hmOpp').children].forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.custom) { openBook('play'); $('custom').open = true; $('custom').scrollIntoView({ block: 'nearest' }); $('cStart').focus({ preventScroll: true }); return; }
   const v = games.versus, opp = b.dataset.opp;
   if (inProgress(v) && v.opp === opp) { endTut(); hideHome(); G = v; enter(false); }
   else newGame('versus', { opp });
