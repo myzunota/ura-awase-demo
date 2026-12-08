@@ -144,7 +144,7 @@ details.lab summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
 .co .row{display:flex;gap:8px;align-items:center}
 .co .row button{min-height:44px;border-radius:8px;border:1px solid rgba(36,32,27,.4);background:transparent;font-weight:700;cursor:pointer;color:var(--sumi);padding:0 14px}
 .co .row .pri{background:var(--beni);border-color:var(--beni);color:var(--kinari)}
-.co .row .q{margin-left:auto;border:0;text-decoration:underline;color:var(--mute);font-weight:500}
+.co .row .q{margin-right:auto;padding-left:2px;border:0;text-decoration:underline;color:var(--mute);font-weight:500}
 .co .row [hidden]{display:none}
 #tgt{position:fixed;z-index:2;pointer-events:none;border-radius:8px;box-shadow:0 0 0 4px #ffd9a0,0 0 22px 8px rgba(255,217,160,.85);animation:tgt 1.2s ease-in-out infinite}
 #tgt[hidden]{display:none}
@@ -169,7 +169,7 @@ details.lab summary{cursor:pointer;min-height:40px;display:flex;align-items:cent
 <section class="co" id="coach" hidden aria-live="polite">
   <div class="st" id="coStep"></div>
   <p id="coText"></p>
-  <div class="row"><button type="button" class="pri" id="coNext">次へ</button><button type="button" class="pri" id="coSolo" hidden>ひとり染めを始める</button><button type="button" class="q" id="coQuit">ホームへ</button></div>
+  <div class="row"><button type="button" class="q" id="coQuit">ホームへ</button><button type="button" class="pri" id="coNext">次へ</button><button type="button" class="pri" id="coSolo" hidden>ひとり染めを始める</button></div>
 </section>
 <section class="home" id="home" hidden aria-label="ホーム">
   <div class="in">
